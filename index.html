@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>墨迹工坊 · 纯本地手写模拟工作室</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="studio-shell">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="brand-group">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
+              <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
+              <path d="M2 2l7.586 7.586"></path>
+              <circle cx="11" cy="11" r="2"></circle>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1>墨迹工坊</h1>
+            <span class="brand-sub">InkCraft Studio</span>
+          </div>
+          <span class="privacy-badge" title="所有文档解析、字体渲染和文件导出均在你的浏览器本地完成，不上传任何数据到服务器">
+            <span class="dot"></span>100% 本地渲染 · 零上传
+          </span>
+        </div>
+
+        <div class="topbar-actions">
+          <button id="btn-open-guide" class="btn btn-ghost" title="查看使用说明">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+            使用说明
+          </button>
+
+          <button id="btn-reseed" class="btn btn-ghost" title="重新随机生成一版新的自然笔迹抖动与涂改位置">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <polyline points="1 20 1 14 7 14"></polyline>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+            </svg>
+            换一版笔迹
+          </button>
+
+          <div class="dpi-select-wrap" title="选择导出图片的清晰度（预览始终保持流畅）">
+            <label for="select-dpi">导出精度</label>
+            <select id="select-dpi">
+              <option value="150">150 DPI（快速）</option>
+              <option value="300" selected>300 DPI（高清打印）</option>
+              <option value="600">600 DPI（超清印刷）</option>
+            </select>
+          </div>
+
+          <div class="split-export" id="split-export">
+            <button id="btn-export-main" class="btn btn-primary split-main" title="实拍纸张默认导出 JPG，电子纸张默认导出 PDF">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span id="export-main-label">导出 JPG</span>
+            </button>
+            <button id="btn-export-toggle" class="btn btn-primary split-caret" title="选择其他导出格式" aria-haspopup="menu" aria-expanded="false">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div id="export-menu" class="export-menu hidden" role="menu">
+              <button class="menu-item" data-export="jpg-current" role="menuitem">导出当前页 JPG</button>
+              <button class="menu-item" data-export="jpg-all" role="menuitem">批量导出全部 JPG (ZIP)</button>
+              <div class="menu-divider"></div>
+              <button class="menu-item" data-export="pdf-all" role="menuitem">导出打印级 PDF（全部页）</button>
+              <button class="menu-item" data-export="png-current" role="menuitem">导出当前页无损 PNG</button>
+              <button class="menu-item" data-export="png-all" role="menuitem">批量导出全部 PNG (ZIP)</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main 3-Column Studio -->
+      <main class="workspace">
+        <!-- Left Panel: Text & Presets -->
+        <aside class="panel panel-left">
+          <div class="panel-section">
+            <div class="section-head">
+              <h2>文本内容</h2>
+              <button id="btn-clear-text" class="link-btn">清空</button>
+            </div>
+
+            <div id="doc-dropzone" class="dropzone" tabindex="0">
+              <input id="input-doc" type="file" accept=".docx,.txt,.md" hidden />
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              <div class="dropzone-text">
+                <strong>点击或拖入 .docx / .txt</strong>
+                <span id="doc-filename">本地直接解析，自动多页排版</span>
+              </div>
+            </div>
+
+            <div class="sample-pills">
+              <span class="pill-label">示例：</span>
+              <button class="pill-btn" data-sample="notes">读书笔记</button>
+              <button class="pill-btn" data-sample="essay">散文随笔</button>
+              <button class="pill-btn" data-sample="letter">手写信笺</button>
+              <button class="pill-btn" data-sample="english">English</button>
+            </div>
+
+            <textarea
+              id="textarea-content"
+              class="content-editor"
+              placeholder="在此输入或粘贴需要转为手写稿的文字，也可在上方拖入 Word (.docx) 或 TXT 文档..."
+              spellcheck="false"
+            ></textarea>
+
+            <div class="editor-stats">
+              <span id="stat-chars">0 字</span>
+              <span id="stat-pages">共 1 页</span>
+            </div>
+          </div>
+
+          <div class="panel-section presets-section">
+            <div class="section-head">
+              <h2>一键风格预设</h2>
+              <button id="btn-reset-config" class="link-btn">恢复默认</button>
+            </div>
+            <div id="preset-grid" class="preset-grid"></div>
+          </div>
+        </aside>
+
+        <!-- Center Stage: Live Multi-Page Canvas -->
+        <section class="stage">
+          <div class="stage-toolbar">
+            <div class="pager">
+              <button id="btn-prev-page" class="icon-btn" title="上一页">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+              </button>
+              <span id="page-indicator" class="page-indicator">第 1 / 1 页</span>
+              <button id="btn-next-page" class="icon-btn" title="下一页">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </button>
+            </div>
+
+            <div class="zoom-group">
+              <button class="zoom-btn active" data-zoom="fit">适应画布</button>
+              <button class="zoom-btn" data-zoom="0.75">75%</button>
+              <button class="zoom-btn" data-zoom="1">100%</button>
+              <button class="zoom-btn" data-zoom="1.35">135%</button>
+            </div>
+
+            <div class="stage-status" id="render-time">就绪</div>
+          </div>
+
+          <div id="canvas-viewport" class="canvas-viewport">
+            <div id="paper-frame" class="paper-frame">
+              <canvas id="preview-canvas"></canvas>
+              <div
+                id="stamp-drag-handle"
+                class="stamp-drag-handle"
+                title="按住拖动以自由调整「姓名/日期等信息」位置"
+              >
+                <span class="stamp-drag-badge">拖动位置</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="thumb-strip" class="thumb-strip" aria-label="多页缩略图导航"></div>
+        </section>
+
+        <!-- Right Panel: Tabbed Parameter Inspector -->
+        <aside class="panel panel-right">
+          <div class="inspector-tabs" role="tablist">
+            <button class="tab-btn active" data-tab="font" role="tab">字体排版</button>
+            <button class="tab-btn" data-tab="realism" role="tab">拟真细节</button>
+            <button class="tab-btn" data-tab="paper" role="tab">纸张选择</button>
+          </div>
+
+          <div class="inspector-body">
+            <!-- TAB 1: Font & Layout -->
+            <div class="tab-pane active" data-pane="font">
+              <div class="control-card">
+                <div class="card-title">手写字库</div>
+                <select id="select-font" class="full-select"></select>
+
+                <div class="upload-inline">
+                  <input id="input-font" type="file" accept=".ttf,.otf,.woff,.woff2" hidden />
+                  <button id="btn-upload-font" class="btn btn-outline btn-sm full-width">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="17 8 12 3 7 8"></polyline>
+                      <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    导入自定义 .ttf / .otf 手写字体
+                  </button>
+                </div>
+                <div id="custom-fonts-list" class="chip-list"></div>
+                <p class="helper-tip">
+                  提示：内置 Windows 本地行楷/楷体及联网手写体；导入你自己喜欢的 .ttf/.otf 手写字体后，效果最逼真。
+                </p>
+              </div>
+
+              <div class="control-card">
+                <div class="card-title">墨水颜色</div>
+                <div class="color-row">
+                  <div id="ink-swatches" class="swatch-group"></div>
+                  <label class="color-picker-wrap" title="自定义墨水颜色">
+                    <input id="input-ink-color" type="color" value="#1a1b1f" />
+                    <span>自选</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="control-card">
+                <div class="card-title">版面与行距</div>
+
+                <div class="slider-field">
+                  <div class="slider-label"><span>字号大小</span><output id="val-fontSize">27 px</output></div>
+                  <input type="range" data-key="fontSize" min="16" max="44" step="1" />
+                </div>
+
+                <div class="slider-field">
+                  <div class="slider-label"><span>行高 / 横线间距</span><output id="val-lineHeight">42 px</output></div>
+                  <input type="range" data-key="lineHeight" min="26" max="68" step="1" />
+                </div>
+
+                <div class="slider-field">
+                  <div class="slider-label"><span>字间距</span><output id="val-letterSpacing">-1 px</output></div>
+                  <input type="range" data-key="letterSpacing" min="-5" max="10" step="0.5" />
+                </div>
+
+                <div class="slider-field">
+                  <div class="slider-label"><span>文字垂直基线微调（贴合横线）</span><output id="val-baselineOffset">-5 px</output></div>
+                  <input type="range" data-key="baselineOffset" min="-20" max="20" step="1" />
+                </div>
+
+                <label class="toggle-row">
+                  <span>段落首行自动缩进两字</span>
+                  <input id="check-indent" type="checkbox" checked />
+                </label>
+              </div>
+
+              <div class="control-card">
+                <div class="card-title">页边距（适配自定义纸张）</div>
+                <div class="two-col-sliders">
+                  <div class="slider-field">
+                    <div class="slider-label"><span>上边距</span><output id="val-marginTop">94</output></div>
+                    <input type="range" data-key="marginTop" min="30" max="200" step="2" />
+                  </div>
+                  <div class="slider-field">
+                    <div class="slider-label"><span>下边距</span><output id="val-marginBottom">76</output></div>
+                    <input type="range" data-key="marginBottom" min="30" max="200" step="2" />
+                  </div>
+                  <div class="slider-field">
+                    <div class="slider-label"><span>左边距</span><output id="val-marginLeft">76</output></div>
+                    <input type="range" data-key="marginLeft" min="24" max="160" step="2" />
+                  </div>
+                  <div class="slider-field">
+                    <div class="slider-label"><span>右边距</span><output id="val-marginRight">64</output></div>
+                    <input type="range" data-key="marginRight" min="24" max="160" step="2" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 2: Handwriting Realism -->
+            <div class="tab-pane" data-pane="realism">
+              <div class="control-card">
+                <div class="card-title">手写自然扰动</div>
+
+                <div class="slider-field">
+                  <div class="slider-label"><span>水平位置凌乱度 (X)</span><output id="val-posJitterX">1.8</output></div>
+                  <input type="range" data-key="posJitterX" min="0" max="7" step="0.2" />
+                </div>
+
+                <div class="slider-field">
+                  <div class="slider-label"><span>垂直位置凌乱度 (Y)</span><output id="val-posJitterY">2.2</output></div>
+                  <input type="range" data-key="posJitterY" min="0" max="8" step="0.2" />
+                </div>
+
+                <div class="slider-field">
+                  <div class="slider-label"><span>单字倾斜角度抖动</span><output id="val-rotJitter">2.6°</output></div>
+                  <input type="range" data-key="rotJitter" min="0" max="10" step="0.2" />
+                </div>
+
+                <div class="slider-field">
+                  <div class="slider-label"><span>字号大小波动</span><output id="val-sizeJitter">5.5%</output></div>
+                  <input type="range" data-key="sizeJitter" min="0" max="16" step="0.5" />
+                </div>
+
+                <div class="slider-field">
+                  <div class="slider-label"><span>整行轻微斜率</span><output id="val-lineSlope">0.45</output></div>
+                  <input type="range" data-key="lineSlope" min="0" max="2" step="0.05" />
+                </div>
+
+                <div class="slider-field">
+                  <div class="slider-label"><span>行内波浪起伏</span><output id="val-lineWave">2.4 px</output></div>
+                  <input type="range" data-key="lineWave" min="0" max="8" step="0.2" />
+                </div>
+
+                <div class="slider-field">
+                  <div class="slider-label"><span>墨色浓淡不均（模拟笔压）</span><output id="val-inkVariation">26%</output></div>
+                  <input type="range" data-key="inkVariation" min="0" max="70" step="2" />
+                </div>
+
+                <div class="slider-field">
+                  <div class="slider-label"><span>光学柔焦与纸面渗透（消除P图感）</span><output id="val-inkSoftness">48%</output></div>
+                  <input type="range" data-key="inkSoftness" min="0" max="100" step="2" />
+                </div>
+
+                <div class="slider-field">
+                  <div class="slider-label"><span>自然书写倾角（模拟右手倾斜）</span><output id="val-penSlant">4°</output></div>
+                  <input type="range" data-key="penSlant" min="-6" max="12" step="1" />
+                </div>
+              </div>
+
+              <div class="control-card">
+                <div class="card-title">随机写错与涂改</div>
+
+                <div class="slider-field">
+                  <div class="slider-label"><span>随机涂改概率</span><output id="val-strikeProb">1.4%</output></div>
+                  <input type="range" data-key="strikeProb" min="0" max="6" step="0.2" />
+                </div>
+
+                <div class="segmented-group" id="strike-style-group">
+                  <button class="seg-btn active" data-strike="mixed">混合随机</button>
+                  <button class="seg-btn" data-strike="single">单线划掉</button>
+                  <button class="seg-btn" data-strike="double">双线划掉</button>
+                  <button class="seg-btn" data-strike="scribble">涂抹团块</button>
+                </div>
+
+                <p class="helper-tip">
+                  智能拟真：系统会在随机位置插入一个“写错的字”并用手绘线条划掉，紧接着写出正确原文，不会漏字。
+                </p>
+              </div>
+            </div>
+
+            <!-- TAB 3: Paper Selection (Real Photo vs Electronic) -->
+            <div class="tab-pane" data-pane="paper">
+              <div class="control-card">
+                <div class="card-head-row">
+                  <div class="card-title">实拍纸张</div>
+                  <span class="tag-pill tag-jpg">默认导出 JPG</span>
+                </div>
+                <div id="real-paper-grid" class="paper-grid"></div>
+
+                <div class="upload-inline" style="margin-top: 6px;">
+                  <input id="input-bg" type="file" accept="image/*" hidden />
+                  <button id="btn-upload-bg" class="btn btn-outline btn-sm full-width">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                      <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                      <polyline points="21 15 16 10 5 21"></polyline>
+                    </svg>
+                    上传自定义实拍纸张照片
+                  </button>
+                </div>
+                <div id="custom-bg-preview" class="custom-bg-bar hidden">
+                  <img id="custom-bg-thumb" alt="自定义背景缩略图" />
+                  <span id="custom-bg-name">已加载自定义纸张</span>
+                  <button id="btn-remove-bg" class="link-btn">移除</button>
+                </div>
+              </div>
+
+              <div class="control-card" id="stamp-info-card">
+                <div class="card-head-row">
+                  <div class="card-title">姓名 / 日期等信息</div>
+                  <button id="btn-reset-stamp" class="link-btn" title="恢复默认右上角位置">重置右上角</button>
+                </div>
+
+                <label class="toggle-row">
+                  <span>在纸面上显示手写「姓名/日期等信息」</span>
+                  <input id="check-stamp-enabled" type="checkbox" checked />
+                </label>
+
+                <textarea
+                  id="input-stamp-text"
+                  class="stamp-textarea"
+                  rows="2"
+                  placeholder="例如：26   12    7 或 姓名：张三&#10;2026.12.07（支持换行）"
+                >26   12    7</textarea>
+
+                <label class="toggle-row">
+                  <span>仅在首页（P1）显示</span>
+                  <input id="check-stamp-first-only" type="checkbox" checked />
+                </label>
+
+                <div class="slider-field">
+                  <div class="slider-label"><span>信息字号</span><output id="val-stampFontSize">19 px</output></div>
+                  <input type="range" data-key="stampFontSize" min="12" max="36" step="1" />
+                </div>
+
+                <div class="two-col-sliders">
+                  <div class="slider-field">
+                    <div class="slider-label"><span>水平位置 (X)</span><output id="val-stampX">68%</output></div>
+                    <input type="range" data-key="stampX" min="5" max="92" step="0.5" />
+                  </div>
+                  <div class="slider-field">
+                    <div class="slider-label"><span>垂直位置 (Y)</span><output id="val-stampY">23%</output></div>
+                    <input type="range" data-key="stampY" min="4" max="95" step="0.5" />
+                  </div>
+                </div>
+
+                <p class="helper-tip">
+                  支持直接在中间画布上用鼠标<strong>按住虚线框自由拖动</strong>到纸面任意位置（默认在右上角）。
+                </p>
+              </div>
+
+              <div class="control-card">
+                <div class="card-head-row">
+                  <div class="card-title">电子纸张</div>
+                  <span class="tag-pill tag-pdf">默认导出 PDF</span>
+                </div>
+                <div id="electronic-paper-grid" class="paper-grid"></div>
+
+                <div class="slider-field" style="margin-top: 6px;">
+                  <div class="slider-label"><span>电子纸纤维与纹理质感</span><output id="val-paperGrain">22%</output></div>
+                  <input type="range" data-key="paperGrain" min="0" max="80" step="2" />
+                </div>
+              </div>
+
+              <div class="control-card">
+                <div class="card-title">附加光影与 3D 透视（电子纸适用）</div>
+
+                <div class="slider-field">
+                  <div class="slider-label"><span>自然侧光与暗角</span><output id="val-photoLighting">32%</output></div>
+                  <input type="range" data-key="photoLighting" min="0" max="100" step="2" />
+                </div>
+
+                <div class="slider-field">
+                  <div class="slider-label"><span>手部 / 手机投射柔光阴影</span><output id="val-handShadow">18%</output></div>
+                  <input type="range" data-key="handShadow" min="0" max="100" step="2" />
+                </div>
+
+                <div class="slider-field">
+                  <div class="slider-label"><span>相机 ISO 颗粒噪点</span><output id="val-cameraNoise">14%</output></div>
+                  <input type="range" data-key="cameraNoise" min="0" max="70" step="2" />
+                </div>
+
+                <div class="divider"></div>
+
+                <div class="slider-field">
+                  <div class="slider-label"><span>3D 实拍透视畸变（含桌面边缘）</span><output id="val-perspectiveStrength">0%</output></div>
+                  <input type="range" data-key="perspectiveStrength" min="0" max="100" step="2" />
+                </div>
+
+                <div class="slider-field">
+                  <div class="slider-label"><span>俯拍梯形角度</span><output id="val-perspectiveTiltX">0.25</output></div>
+                  <input type="range" data-key="perspectiveTiltX" min="-0.8" max="0.8" step="0.05" />
+                </div>
+
+                <div class="slider-field">
+                  <div class="slider-label"><span>纸面轻微歪斜角度</span><output id="val-perspectiveTiltY">-0.15</output></div>
+                  <input type="range" data-key="perspectiveTiltY" min="-0.8" max="0.8" step="0.05" />
+                </div>
+
+                <div class="desk-color-row">
+                  <span>实拍桌面底色</span>
+                  <div class="desk-swatches">
+                    <button class="desk-dot active" data-desk="#d9d1c3" style="background:#d9d1c3" title="暖木桌面"></button>
+                    <button class="desk-dot" data-desk="#c5b49b" style="background:#c5b49b" title="原木桌"></button>
+                    <button class="desk-dot" data-desk="#e4e6ea" style="background:#e4e6ea" title="白色书桌"></button>
+                    <button class="desk-dot" data-desk="#4a4e57" style="background:#4a4e57" title="深灰桌垫"></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </main>
+    </div>
+
+    <!-- Startup Guide Modal -->
+    <div id="guide-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title">
+      <div class="guide-card">
+        <div class="guide-header">
+          <div class="guide-title-wrap">
+            <span class="guide-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
+                <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
+              </svg>
+            </span>
+            <h3 id="guide-modal-title">使用说明</h3>
+          </div>
+          <button id="btn-close-guide-x" class="guide-close-btn" title="关闭" aria-label="关闭使用说明">&times;</button>
+        </div>
+        <div class="guide-body">
+          <p class="guide-text">
+            本工具可以仿真手写，字体来源于网络，感谢字体作者分享。不同字体需要微调字体大小，字间距等参数才能达到最佳效果。自定义上传纸张请选择无横线和方格的纸张。
+          </p>
+        </div>
+        <div class="guide-footer">
+          <button id="btn-close-guide-ok" class="btn btn-primary">我知道了，开始使用</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Export Progress Overlay -->
+    <div id="export-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <div class="spinner"></div>
+        <h3 id="modal-title">正在高清渲染导出...</h3>
+        <p id="modal-status">准备中</p>
+        <div class="progress-track">
+          <div id="modal-progress-bar" class="progress-fill" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden" role="status"></div>
+
+    <!-- Pure Native Scripts (works seamlessly on both file:// and http://) -->
+    <script defer src="./js/utils.js"></script>
+    <script defer src="./js/presets.js"></script>
+    <script defer src="./js/perspective-fx.js"></script>
+    <script defer src="./js/handwriting-engine.js"></script>
+    <script defer src="./js/docx-parser.js"></script>
+    <script defer src="./js/export-utils.js"></script>
+    <script defer src="./js/app.js"></script>
+  </body>
+</html>
